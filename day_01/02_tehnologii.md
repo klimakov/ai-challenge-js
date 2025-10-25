@@ -1,4 +1,4 @@
-# Технологии для Day 1: JavaScript/TypeScript
+# Day 01: Технологии - JavaScript/TypeScript
 
 ## 🚀 Основной стек
 

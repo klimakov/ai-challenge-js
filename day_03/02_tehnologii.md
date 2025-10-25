@@ -1,4 +1,4 @@
-# Технологии для Day 3: Локальные LLM
+# Day 03: Технологии - Локальные LLM
 
 ## 🐳 Docker и Docker Compose
 

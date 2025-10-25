@@ -1,851 +1,780 @@
-# Обучение: Микросервисы
+# Обучение: Тестирование моделей
 
 ## 🎯 Цель обучения
 
-Научиться создавать масштабируемые микросервисные архитектуры для AI приложений, используя Docker, service discovery, API Gateway и современные паттерны распределенных систем.
+Научиться создавать комплексные системы тестирования AI моделей с автоматическим сбором метрик, генерацией отчетов и сравнением производительности различных провайдеров.
 
 ## 📚 Основные концепции
 
-### 1. Микросервисы
+### 1. Тестирование AI моделей
 
-**Что это:** Архитектурный подход к разработке приложений как набора небольших, независимых сервисов.
+**Что это:** Процесс оценки качества, производительности и надежности AI моделей через систематическое выполнение тестовых сценариев.
 
-**Принципы:**
-- **Single Responsibility:** Каждый сервис отвечает за одну бизнес-функцию
-- **Decentralized:** Нет централизованного управления
-- **Fault Tolerance:** Отказ одного сервиса не влияет на другие
-- **Scalability:** Каждый сервис масштабируется независимо
+**Типы тестирования:**
+- **Функциональное тестирование** - проверка корректности ответов
+- **Производительное тестирование** - измерение скорости и ресурсов
+- **Нагрузочное тестирование** - поведение под нагрузкой
+- **Регрессионное тестирование** - проверка стабильности
 
-**Преимущества:**
-- Независимая разработка и развертывание
-- Технологическое разнообразие
-- Лучшая отказоустойчивость
-- Легкое масштабирование
+**Метрики качества:**
+- **Accuracy** - точность ответов
+- **Relevance** - релевантность ответов
+- **Creativity** - креативность и разнообразие
+- **Consistency** - консистентность ответов
 
-**Недостатки:**
-- Сложность управления
-- Сетевые задержки
-- Сложность тестирования
-- Управление данными
+### 2. Batch Processing
 
-### 2. Service Discovery
-
-**Что это:** Механизм автоматического обнаружения сервисов в распределенной системе.
+**Что это:** Обработка больших объемов данных пакетами для эффективного использования ресурсов.
 
 **Паттерны:**
-- **Client-side discovery:** Клиент сам находит сервисы
-- **Server-side discovery:** Посредник (load balancer) находит сервисы
-- **Service registry:** Централизованный реестр сервисов
+- **Job Scheduling** - планирование заданий
+- **Parallel Processing** - параллельная обработка
+- **Error Handling** - обработка ошибок
+- **Progress Tracking** - отслеживание прогресса
 
 **Примеры:**
-- Consul
-- Eureka
-- etcd
-- ZooKeeper
+- Apache Airflow
+- Celery
+- Bull Queue
+- Agenda
 
-### 3. API Gateway
+### 3. Метрики и аналитика
 
-**Что это:** Единая точка входа для всех клиентских запросов к микросервисам.
+**Что это:** Систематический сбор, анализ и визуализация данных о производительности системы.
 
-**Функции:**
-- Маршрутизация запросов
-- Аутентификация и авторизация
-- Rate limiting
-- Логирование и мониторинг
-- Преобразование протоколов
+**Типы метрик:**
+- **Performance Metrics** - производительность
+- **Quality Metrics** - качество
+- **Business Metrics** - бизнес-метрики
+- **Technical Metrics** - технические метрики
 
-## 🐳 Docker и контейнеризация
+## 🧪 Тестирование
 
-### 1. Основы Docker
+### 1. Test Framework Setup
 
-**Что это:** Платформа для контейнеризации приложений.
-
-**Основные концепции:**
-- **Image:** Шаблон для создания контейнеров
-- **Container:** Запущенный экземпляр образа
-- **Dockerfile:** Инструкции для создания образа
-- **Docker Compose:** Инструмент для управления многоконтейнерными приложениями
-
-**Dockerfile пример:**
-```dockerfile
-FROM node:20-alpine
-WORKDIR /app
-COPY package*.json ./
-RUN npm ci --only=production
-COPY . .
-EXPOSE 3000
-CMD ["npm", "start"]
-```
-
-### 2. Docker Compose
-
-**Что это:** Инструмент для определения и запуска многоконтейнерных приложений.
-
-**Структура файла:**
-```yaml
-version: '3.8'
-services:
-  service-name:
-    build: .
-    ports:
-      - "3000:3000"
-    environment:
-      - NODE_ENV=production
-    depends_on:
-      - database
-    networks:
-      - app-network
-
-networks:
-  app-network:
-    driver: bridge
-```
-
-### 3. Best Practices
-
-**Безопасность:**
-- Используйте non-root пользователей
-- Минимизируйте количество слоев
-- Используйте .dockerignore
-- Регулярно обновляйте базовые образы
-
-**Производительность:**
-- Используйте multi-stage builds
-- Кэшируйте зависимости
-- Оптимизируйте размер образа
-- Используйте health checks
-
-## 🔄 Service Discovery
-
-### 1. Паттерны Discovery
-
-**Client-side Discovery:**
+**Jest конфигурация:**
 ```typescript
-class ClientSideDiscovery {
-  private serviceRegistry: ServiceRegistry;
-  
-  async getServiceInstance(serviceName: string): Promise<ServiceInstance> {
-    const instances = await this.serviceRegistry.getInstances(serviceName);
-    return this.loadBalancer.select(instances);
-  }
-}
+// jest.config.js
+module.exports = {
+  preset: 'ts-jest',
+  testEnvironment: 'node',
+  collectCoverage: true,
+  coverageDirectory: 'coverage',
+  coverageReporters: ['text', 'lcov', 'html'],
+  testMatch: ['**/__tests__/**/*.test.ts'],
+  setupFilesAfterEnv: ['<rootDir>/src/test/setup.ts']
+};
 ```
 
-**Server-side Discovery:**
+**Test Setup:**
 ```typescript
-class ServerSideDiscovery {
-  private loadBalancer: LoadBalancer;
-  
-  async routeRequest(serviceName: string, request: Request): Promise<Response> {
-    const instance = await this.loadBalancer.getInstance(serviceName);
-    return this.proxy.request(instance, request);
-  }
-}
+// src/test/setup.ts
+import { TestDatabase } from './helpers/TestDatabase';
+import { MockAIProvider } from './mocks/MockAIProvider';
+
+beforeAll(async () => {
+  await TestDatabase.setup();
+});
+
+afterAll(async () => {
+  await TestDatabase.cleanup();
+});
+
+beforeEach(() => {
+  jest.clearAllMocks();
+});
 ```
 
-### 2. Service Registry
+### 2. Test Data Management
 
-**Регистрация сервиса:**
+**Test Data Factory:**
 ```typescript
-class ServiceRegistry {
-  async register(service: ServiceConfig): Promise<void> {
-    const serviceInfo = {
-      id: service.id,
-      name: service.name,
-      address: service.address,
-      port: service.port,
-      healthCheck: service.healthCheck,
-      tags: service.tags
+class TestDataFactory {
+  static createTestMessage(): TestMessage {
+    return {
+      id: uuidv4(),
+      content: 'Test message',
+      timestamp: new Date(),
+      provider: 'perplexity',
+      expectedResponse: 'Expected response'
     };
-    
-    await this.consul.agent.service.register(serviceInfo);
   }
-  
-  async deregister(serviceId: string): Promise<void> {
-    await this.consul.agent.service.deregister(serviceId);
+
+  static createTestSuite(): TestSuite {
+    return {
+      id: uuidv4(),
+      name: 'Basic Functionality Tests',
+      description: 'Tests for basic AI functionality',
+      testCases: this.generateTestCases(10),
+      createdAt: new Date()
+    };
+  }
+
+  static generateTestCases(count: number): TestCase[] {
+    return Array.from({ length: count }, (_, i) => ({
+      id: uuidv4(),
+      input: `Test input ${i + 1}`,
+      expectedOutput: `Expected output ${i + 1}`,
+      category: 'general',
+      difficulty: 'easy'
+    }));
   }
 }
 ```
 
-### 3. Health Checks
-
-**Проверка здоровья:**
+**Mock AI Providers:**
 ```typescript
-class HealthChecker {
-  async checkService(service: ServiceInstance): Promise<boolean> {
+class MockAIProvider implements AIProvider {
+  private responses: Map<string, string> = new Map();
+  private delay: number = 0;
+
+  setResponse(input: string, response: string): void {
+    this.responses.set(input, response);
+  }
+
+  setDelay(delay: number): void {
+    this.delay = delay;
+  }
+
+  async processMessage(message: string): Promise<string> {
+    if (this.delay > 0) {
+      await new Promise(resolve => setTimeout(resolve, this.delay));
+    }
+
+    return this.responses.get(message) || 'Default mock response';
+  }
+
+  async isAvailable(): Promise<boolean> {
+    return true;
+  }
+}
+```
+
+### 3. Test Execution
+
+**Test Runner:**
+```typescript
+class TestRunner {
+  private providers: Map<string, AIProvider> = new Map();
+  private results: TestResult[] = [];
+
+  async runTestSuite(suite: TestSuite): Promise<TestResult[]> {
+    const results: TestResult[] = [];
+
+    for (const testCase of suite.testCases) {
+      for (const [providerName, provider] of this.providers) {
+        const result = await this.runTestCase(testCase, provider, providerName);
+        results.push(result);
+      }
+    }
+
+    this.results = results;
+    return results;
+  }
+
+  private async runTestCase(
+    testCase: TestCase, 
+    provider: AIProvider, 
+    providerName: string
+  ): Promise<TestResult> {
+    const startTime = Date.now();
+    
     try {
-      const response = await fetch(`http://${service.address}:${service.port}/health`);
-      return response.ok;
+      const response = await provider.processMessage(testCase.input);
+      const endTime = Date.now();
+      
+      return {
+        id: uuidv4(),
+        testCaseId: testCase.id,
+        provider: providerName,
+        input: testCase.input,
+        expectedOutput: testCase.expectedOutput,
+        actualOutput: response,
+        executionTime: endTime - startTime,
+        success: this.evaluateResponse(response, testCase.expectedOutput),
+        timestamp: new Date()
+      };
     } catch (error) {
-      return false;
+      return {
+        id: uuidv4(),
+        testCaseId: testCase.id,
+        provider: providerName,
+        input: testCase.input,
+        expectedOutput: testCase.expectedOutput,
+        actualOutput: '',
+        executionTime: 0,
+        success: false,
+        error: error.message,
+        timestamp: new Date()
+      };
     }
   }
-  
-  async checkAllServices(): Promise<Map<string, boolean>> {
-    const results = new Map();
-    const services = await this.serviceRegistry.getAllServices();
+
+  private evaluateResponse(actual: string, expected: string): boolean {
+    // Простая оценка - можно заменить на более сложную логику
+    return actual.toLowerCase().includes(expected.toLowerCase());
+  }
+}
+```
+
+## 📊 Метрики и аналитика
+
+### 1. Metrics Collection
+
+**Metrics Collector:**
+```typescript
+class MetricsCollector {
+  private metrics: Map<string, Metric> = new Map();
+
+  recordExecutionTime(provider: string, testCase: string, time: number): void {
+    const key = `execution_time_${provider}_${testCase}`;
+    const metric = this.metrics.get(key) || {
+      name: key,
+      type: 'histogram',
+      values: [],
+      provider,
+      testCase
+    };
     
-    for (const service of services) {
-      const isHealthy = await this.checkService(service);
-      results.set(service.id, isHealthy);
+    metric.values.push(time);
+    this.metrics.set(key, metric);
+  }
+
+  recordSuccessRate(provider: string, successCount: number, totalCount: number): void {
+    const rate = (successCount / totalCount) * 100;
+    const key = `success_rate_${provider}`;
+    
+    this.metrics.set(key, {
+      name: key,
+      type: 'gauge',
+      value: rate,
+      provider
+    });
+  }
+
+  recordQualityScore(provider: string, score: number): void {
+    const key = `quality_score_${provider}`;
+    
+    this.metrics.set(key, {
+      name: key,
+      type: 'gauge',
+      value: score,
+      provider
+    });
+  }
+
+  getMetrics(): Map<string, Metric> {
+    return this.metrics;
+  }
+}
+```
+
+**Quality Assessment:**
+```typescript
+class QualityAssessor {
+  assessResponse(actual: string, expected: string): QualityScore {
+    return {
+      accuracy: this.calculateAccuracy(actual, expected),
+      relevance: this.calculateRelevance(actual, expected),
+      creativity: this.calculateCreativity(actual),
+      consistency: this.calculateConsistency(actual),
+      overall: 0 // Будет рассчитано на основе других метрик
+    };
+  }
+
+  private calculateAccuracy(actual: string, expected: string): number {
+    // Простая оценка точности на основе совпадения слов
+    const actualWords = actual.toLowerCase().split(' ');
+    const expectedWords = expected.toLowerCase().split(' ');
+    
+    const commonWords = actualWords.filter(word => expectedWords.includes(word));
+    return (commonWords.length / expectedWords.length) * 100;
+  }
+
+  private calculateRelevance(actual: string, expected: string): number {
+    // Оценка релевантности на основе семантического сходства
+    // В реальном проекте здесь можно использовать embedding модели
+    return Math.random() * 100; // Заглушка
+  }
+
+  private calculateCreativity(actual: string): number {
+    // Оценка креативности на основе разнообразия слов и фраз
+    const words = actual.toLowerCase().split(' ');
+    const uniqueWords = new Set(words);
+    return (uniqueWords.size / words.length) * 100;
+  }
+
+  private calculateConsistency(actual: string): number {
+    // Оценка консистентности - в реальном проекте нужно сравнивать с предыдущими ответами
+    return Math.random() * 100; // Заглушка
+  }
+}
+```
+
+### 2. Data Analysis
+
+**Statistical Analysis:**
+```typescript
+class StatisticalAnalyzer {
+  calculateMean(values: number[]): number {
+    return values.reduce((sum, value) => sum + value, 0) / values.length;
+  }
+
+  calculateMedian(values: number[]): number {
+    const sorted = [...values].sort((a, b) => a - b);
+    const mid = Math.floor(sorted.length / 2);
+    
+    return sorted.length % 2 === 0
+      ? (sorted[mid - 1] + sorted[mid]) / 2
+      : sorted[mid];
+  }
+
+  calculateStandardDeviation(values: number[]): number {
+    const mean = this.calculateMean(values);
+    const squaredDiffs = values.map(value => Math.pow(value - mean, 2));
+    const avgSquaredDiff = this.calculateMean(squaredDiffs);
+    
+    return Math.sqrt(avgSquaredDiff);
+  }
+
+  calculatePercentile(values: number[], percentile: number): number {
+    const sorted = [...values].sort((a, b) => a - b);
+    const index = Math.ceil((percentile / 100) * sorted.length) - 1;
+    
+    return sorted[index];
+  }
+}
+```
+
+**Trend Analysis:**
+```typescript
+class TrendAnalyzer {
+  analyzeTrends(results: TestResult[]): TrendAnalysis {
+    const groupedByProvider = this.groupByProvider(results);
+    const trends: Map<string, Trend> = new Map();
+
+    for (const [provider, providerResults] of groupedByProvider) {
+      const executionTimes = providerResults.map(r => r.executionTime);
+      const successRates = this.calculateSuccessRates(providerResults);
+      
+      trends.set(provider, {
+        executionTime: this.calculateTrend(executionTimes),
+        successRate: this.calculateTrend(successRates),
+        quality: this.calculateQualityTrend(providerResults)
+      });
+    }
+
+    return { trends };
+  }
+
+  private calculateTrend(values: number[]): TrendDirection {
+    if (values.length < 2) return 'stable';
+    
+    const firstHalf = values.slice(0, Math.floor(values.length / 2));
+    const secondHalf = values.slice(Math.floor(values.length / 2));
+    
+    const firstHalfMean = this.calculateMean(firstHalf);
+    const secondHalfMean = this.calculateMean(secondHalf);
+    
+    const change = ((secondHalfMean - firstHalfMean) / firstHalfMean) * 100;
+    
+    if (change > 5) return 'improving';
+    if (change < -5) return 'declining';
+    return 'stable';
+  }
+}
+```
+
+## 📈 Отчеты и визуализация
+
+### 1. Report Generation
+
+**HTML Report Generator:**
+```typescript
+class HTMLReportGenerator {
+  generateReport(results: TestResult[], metrics: Map<string, Metric>): string {
+    const template = `
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <title>AI Model Test Report</title>
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        <style>
+          body { font-family: Arial, sans-serif; margin: 20px; }
+          .header { background: #f0f0f0; padding: 20px; border-radius: 5px; }
+          .section { margin: 20px 0; }
+          .metric { display: inline-block; margin: 10px; padding: 10px; border: 1px solid #ccc; }
+          .chart { width: 400px; height: 300px; }
+        </style>
+      </head>
+      <body>
+        <div class="header">
+          <h1>AI Model Test Report</h1>
+          <p>Generated: ${new Date().toISOString()}</p>
+        </div>
+        
+        <div class="section">
+          <h2>Summary</h2>
+          ${this.generateSummary(results)}
+        </div>
+        
+        <div class="section">
+          <h2>Performance Metrics</h2>
+          ${this.generatePerformanceMetrics(metrics)}
+        </div>
+        
+        <div class="section">
+          <h2>Charts</h2>
+          <canvas id="executionTimeChart" class="chart"></canvas>
+          <canvas id="successRateChart" class="chart"></canvas>
+        </div>
+        
+        <script>
+          ${this.generateChartScripts(results)}
+        </script>
+      </body>
+      </html>
+    `;
+    
+    return template;
+  }
+
+  private generateSummary(results: TestResult[]): string {
+    const totalTests = results.length;
+    const successfulTests = results.filter(r => r.success).length;
+    const successRate = (successfulTests / totalTests) * 100;
+    
+    return `
+      <div class="metric">
+        <h3>Total Tests</h3>
+        <p>${totalTests}</p>
+      </div>
+      <div class="metric">
+        <h3>Successful Tests</h3>
+        <p>${successfulTests}</p>
+      </div>
+      <div class="metric">
+        <h3>Success Rate</h3>
+        <p>${successRate.toFixed(2)}%</p>
+      </div>
+    `;
+  }
+
+  private generatePerformanceMetrics(metrics: Map<string, Metric>): string {
+    let html = '';
+    
+    for (const [name, metric] of metrics) {
+      if (metric.type === 'histogram') {
+        const mean = this.calculateMean(metric.values);
+        const median = this.calculateMedian(metric.values);
+        
+        html += `
+          <div class="metric">
+            <h3>${name}</h3>
+            <p>Mean: ${mean.toFixed(2)}ms</p>
+            <p>Median: ${median.toFixed(2)}ms</p>
+          </div>
+        `;
+      } else if (metric.type === 'gauge') {
+        html += `
+          <div class="metric">
+            <h3>${name}</h3>
+            <p>${metric.value.toFixed(2)}</p>
+          </div>
+        `;
+      }
+    }
+    
+    return html;
+  }
+
+  private generateChartScripts(results: TestResult[]): string {
+    const executionTimes = this.groupExecutionTimesByProvider(results);
+    const successRates = this.calculateSuccessRatesByProvider(results);
+    
+    return `
+      // Execution Time Chart
+      new Chart(document.getElementById('executionTimeChart'), {
+        type: 'bar',
+        data: {
+          labels: ${JSON.stringify(Object.keys(executionTimes))},
+          datasets: [{
+            label: 'Average Execution Time (ms)',
+            data: ${JSON.stringify(Object.values(executionTimes))},
+            backgroundColor: 'rgba(54, 162, 235, 0.2)',
+            borderColor: 'rgba(54, 162, 235, 1)',
+            borderWidth: 1
+          }]
+        },
+        options: {
+          scales: {
+            y: {
+              beginAtZero: true
+            }
+          }
+        }
+      });
+      
+      // Success Rate Chart
+      new Chart(document.getElementById('successRateChart'), {
+        type: 'doughnut',
+        data: {
+          labels: ${JSON.stringify(Object.keys(successRates))},
+          datasets: [{
+            data: ${JSON.stringify(Object.values(successRates))},
+            backgroundColor: [
+              'rgba(255, 99, 132, 0.2)',
+              'rgba(54, 162, 235, 0.2)',
+              'rgba(255, 205, 86, 0.2)'
+            ]
+          }]
+        }
+      });
+    `;
+  }
+}
+```
+
+### 2. Chart Generation
+
+**Chart.js Integration:**
+```typescript
+class ChartGenerator {
+  generateExecutionTimeChart(results: TestResult[]): ChartConfiguration {
+    const groupedResults = this.groupByProvider(results);
+    const providers = Array.from(groupedResults.keys());
+    const avgExecutionTimes = providers.map(provider => {
+      const providerResults = groupedResults.get(provider)!;
+      const times = providerResults.map(r => r.executionTime);
+      return this.calculateMean(times);
+    });
+
+    return {
+      type: 'bar',
+      data: {
+        labels: providers,
+        datasets: [{
+          label: 'Average Execution Time (ms)',
+          data: avgExecutionTimes,
+          backgroundColor: 'rgba(54, 162, 235, 0.2)',
+          borderColor: 'rgba(54, 162, 235, 1)',
+          borderWidth: 1
+        }]
+      },
+      options: {
+        responsive: true,
+        scales: {
+          y: {
+            beginAtZero: true,
+            title: {
+              display: true,
+              text: 'Execution Time (ms)'
+            }
+          },
+          x: {
+            title: {
+              display: true,
+              text: 'AI Provider'
+            }
+          }
+        }
+      }
+    };
+  }
+
+  generateSuccessRateChart(results: TestResult[]): ChartConfiguration {
+    const groupedResults = this.groupByProvider(results);
+    const providers = Array.from(groupedResults.keys());
+    const successRates = providers.map(provider => {
+      const providerResults = groupedResults.get(provider)!;
+      const successful = providerResults.filter(r => r.success).length;
+      return (successful / providerResults.length) * 100;
+    });
+
+    return {
+      type: 'doughnut',
+      data: {
+        labels: providers,
+        datasets: [{
+          data: successRates,
+          backgroundColor: [
+            'rgba(255, 99, 132, 0.2)',
+            'rgba(54, 162, 235, 0.2)',
+            'rgba(255, 205, 86, 0.2)',
+            'rgba(75, 192, 192, 0.2)'
+          ],
+          borderColor: [
+            'rgba(255, 99, 132, 1)',
+            'rgba(54, 162, 235, 1)',
+            'rgba(255, 205, 86, 1)',
+            'rgba(75, 192, 192, 1)'
+          ],
+          borderWidth: 1
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: {
+            position: 'top'
+          },
+          title: {
+            display: true,
+            text: 'Success Rate by Provider'
+          }
+        }
+      }
+    };
+  }
+}
+```
+
+## 🔄 Batch Processing
+
+### 1. Job Scheduling
+
+**Job Scheduler:**
+```typescript
+class JobScheduler {
+  private jobs: Map<string, Job> = new Map();
+  private isRunning = false;
+
+  scheduleJob(job: Job): void {
+    this.jobs.set(job.id, job);
+  }
+
+  async start(): Promise<void> {
+    this.isRunning = true;
+    
+    while (this.isRunning) {
+      const dueJobs = this.getDueJobs();
+      
+      for (const job of dueJobs) {
+        await this.executeJob(job);
+      }
+      
+      await this.sleep(1000); // Проверяем каждую секунду
+    }
+  }
+
+  stop(): void {
+    this.isRunning = false;
+  }
+
+  private getDueJobs(): Job[] {
+    const now = new Date();
+    return Array.from(this.jobs.values())
+      .filter(job => job.nextRun <= now && job.status === 'scheduled');
+  }
+
+  private async executeJob(job: Job): Promise<void> {
+    try {
+      job.status = 'running';
+      job.lastRun = new Date();
+      
+      await job.execute();
+      
+      job.status = 'completed';
+      job.nextRun = this.calculateNextRun(job);
+    } catch (error) {
+      job.status = 'failed';
+      job.lastError = error.message;
+      job.retryCount++;
+      
+      if (job.retryCount < job.maxRetries) {
+        job.nextRun = new Date(Date.now() + job.retryDelay);
+        job.status = 'scheduled';
+      }
+    }
+  }
+
+  private calculateNextRun(job: Job): Date {
+    const interval = job.interval || 24 * 60 * 60 * 1000; // 24 часа по умолчанию
+    return new Date(Date.now() + interval);
+  }
+
+  private sleep(ms: number): Promise<void> {
+    return new Promise(resolve => setTimeout(resolve, ms));
+  }
+}
+```
+
+### 2. Parallel Processing
+
+**Parallel Test Executor:**
+```typescript
+class ParallelTestExecutor {
+  private maxConcurrency: number;
+  private activeJobs: Set<Promise<void>> = new Set();
+
+  constructor(maxConcurrency: number = 5) {
+    this.maxConcurrency = maxConcurrency;
+  }
+
+  async executeTests(testCases: TestCase[], providers: AIProvider[]): Promise<TestResult[]> {
+    const results: TestResult[] = [];
+    const tasks: Array<() => Promise<TestResult[]>> = [];
+
+    // Создаем задачи для каждого провайдера
+    for (const provider of providers) {
+      tasks.push(() => this.executeTestsForProvider(testCases, provider));
+    }
+
+    // Выполняем задачи параллельно
+    const taskResults = await this.executeInParallel(tasks, this.maxConcurrency);
+    
+    // Объединяем результаты
+    for (const taskResult of taskResults) {
+      results.push(...taskResult);
+    }
+
+    return results;
+  }
+
+  private async executeTestsForProvider(
+    testCases: TestCase[], 
+    provider: AIProvider
+  ): Promise<TestResult[]> {
+    const results: TestResult[] = [];
+    
+    for (const testCase of testCases) {
+      const result = await this.executeTestCase(testCase, provider);
+      results.push(result);
     }
     
     return results;
   }
-}
-```
 
-## 🔗 API Gateway
+  private async executeInParallel<T>(
+    tasks: Array<() => Promise<T>>, 
+    maxConcurrency: number
+  ): Promise<T[]> {
+    const results: T[] = [];
+    const executing: Promise<void>[] = [];
 
-### 1. Основные функции
+    for (const task of tasks) {
+      const promise = this.executeTask(task, results);
+      executing.push(promise);
 
-**Маршрутизация:**
-```typescript
-class APIGateway {
-  private routes: Map<string, Route> = new Map();
-  
-  addRoute(path: string, service: string, method: string = 'GET'): void {
-    this.routes.set(`${method}:${path}`, {
-      service,
-      path,
-      method
-    });
-  }
-  
-  async routeRequest(req: Request): Promise<Response> {
-    const key = `${req.method}:${req.path}`;
-    const route = this.routes.get(key);
-    
-    if (!route) {
-      return new Response('Not Found', { status: 404 });
-    }
-    
-    return await this.forwardRequest(route, req);
-  }
-}
-```
-
-**Аутентификация:**
-```typescript
-class AuthMiddleware {
-  async authenticate(req: Request): Promise<boolean> {
-    const token = req.headers.get('Authorization')?.replace('Bearer ', '');
-    
-    if (!token) {
-      return false;
-    }
-    
-    try {
-      const payload = jwt.verify(token, process.env.JWT_SECRET);
-      req.user = payload;
-      return true;
-    } catch (error) {
-      return false;
-    }
-  }
-}
-```
-
-### 2. Load Balancing
-
-**Алгоритмы балансировки:**
-```typescript
-class LoadBalancer {
-  // Round Robin
-  roundRobin(instances: ServiceInstance[]): ServiceInstance {
-    const index = this.currentIndex % instances.length;
-    this.currentIndex++;
-    return instances[index];
-  }
-  
-  // Weighted Round Robin
-  weightedRoundRobin(instances: ServiceInstance[]): ServiceInstance {
-    const totalWeight = instances.reduce((sum, instance) => sum + instance.weight, 0);
-    let random = Math.random() * totalWeight;
-    
-    for (const instance of instances) {
-      random -= instance.weight;
-      if (random <= 0) {
-        return instance;
-      }
-    }
-    
-    return instances[0];
-  }
-  
-  // Least Connections
-  leastConnections(instances: ServiceInstance[]): ServiceInstance {
-    return instances.reduce((min, instance) => 
-      instance.connections < min.connections ? instance : min
-    );
-  }
-}
-```
-
-### 3. Circuit Breaker
-
-**Защита от каскадных сбоев:**
-```typescript
-class CircuitBreaker {
-  private state: 'CLOSED' | 'OPEN' | 'HALF_OPEN' = 'CLOSED';
-  private failureCount = 0;
-  private lastFailureTime = 0;
-  private readonly threshold = 5;
-  private readonly timeout = 60000;
-
-  async execute<T>(operation: () => Promise<T>): Promise<T> {
-    if (this.state === 'OPEN') {
-      if (Date.now() - this.lastFailureTime > this.timeout) {
-        this.state = 'HALF_OPEN';
-      } else {
-        throw new Error('Circuit breaker is OPEN');
+      if (executing.length >= maxConcurrency) {
+        await Promise.race(executing);
+        executing.splice(executing.findIndex(p => p === promise), 1);
       }
     }
 
+    await Promise.all(executing);
+    return results;
+  }
+
+  private async executeTask<T>(
+    task: () => Promise<T>, 
+    results: T[]
+  ): Promise<void> {
     try {
-      const result = await operation();
-      this.onSuccess();
-      return result;
+      const result = await task();
+      results.push(result);
     } catch (error) {
-      this.onFailure();
-      throw error;
-    }
-  }
-
-  private onSuccess(): void {
-    this.failureCount = 0;
-    this.state = 'CLOSED';
-  }
-
-  private onFailure(): void {
-    this.failureCount++;
-    this.lastFailureTime = Date.now();
-    
-    if (this.failureCount >= this.threshold) {
-      this.state = 'OPEN';
-    }
-  }
-}
-```
-
-## 📊 Мониторинг и логирование
-
-### 1. Centralized Logging
-
-**Структурированное логирование:**
-```typescript
-interface LogEntry {
-  timestamp: string;
-  level: string;
-  message: string;
-  service: string;
-  traceId: string;
-  spanId: string;
-  metadata: Record<string, any>;
-}
-
-class Logger {
-  private serviceName: string;
-  private traceId: string;
-  
-  constructor(serviceName: string) {
-    this.serviceName = serviceName;
-    this.traceId = this.generateTraceId();
-  }
-  
-  log(level: string, message: string, metadata: Record<string, any> = {}): void {
-    const entry: LogEntry = {
-      timestamp: new Date().toISOString(),
-      level,
-      message,
-      service: this.serviceName,
-      traceId: this.traceId,
-      spanId: this.generateSpanId(),
-      metadata
-    };
-    
-    // Отправка в централизованную систему логирования
-    this.sendToLogAggregator(entry);
-  }
-  
-  private sendToLogAggregator(entry: LogEntry): void {
-    // Отправка в Elasticsearch, Fluentd, или другую систему
-    console.log(JSON.stringify(entry));
-  }
-}
-```
-
-### 2. Distributed Tracing
-
-**Трассировка запросов:**
-```typescript
-class Tracer {
-  private traceId: string;
-  private spans: Map<string, Span> = new Map();
-  
-  startSpan(name: string, parentSpanId?: string): Span {
-    const span: Span = {
-      id: this.generateSpanId(),
-      traceId: this.traceId,
-      parentId: parentSpanId,
-      name,
-      startTime: Date.now(),
-      tags: {},
-      logs: []
-    };
-    
-    this.spans.set(span.id, span);
-    return span;
-  }
-  
-  finishSpan(spanId: string): void {
-    const span = this.spans.get(spanId);
-    if (span) {
-      span.endTime = Date.now();
-      span.duration = span.endTime - span.startTime;
-      this.sendSpan(span);
-    }
-  }
-  
-  addTag(spanId: string, key: string, value: any): void {
-    const span = this.spans.get(spanId);
-    if (span) {
-      span.tags[key] = value;
-    }
-  }
-}
-```
-
-### 3. Metrics Collection
-
-**Сбор метрик:**
-```typescript
-class MetricsCollector {
-  private metrics: Map<string, Metric> = new Map();
-  
-  recordCounter(name: string, value: number = 1, tags: Record<string, string> = {}): void {
-    const key = this.getMetricKey(name, tags);
-    const metric = this.metrics.get(key) || { name, type: 'counter', value: 0, tags };
-    metric.value += value;
-    this.metrics.set(key, metric);
-  }
-  
-  recordHistogram(name: string, value: number, tags: Record<string, string> = {}): void {
-    const key = this.getMetricKey(name, tags);
-    const metric = this.metrics.get(key) || { 
-      name, 
-      type: 'histogram', 
-      values: [], 
-      tags 
-    };
-    metric.values.push(value);
-    this.metrics.set(key, metric);
-  }
-  
-  recordGauge(name: string, value: number, tags: Record<string, string> = {}): void {
-    const key = this.getMetricKey(name, tags);
-    const metric = this.metrics.get(key) || { name, type: 'gauge', value, tags };
-    metric.value = value;
-    this.metrics.set(key, metric);
-  }
-}
-```
-
-## 🔄 Message Queue
-
-### 1. Event-driven Architecture
-
-**Публикация событий:**
-```typescript
-class EventPublisher {
-  private messageQueue: MessageQueue;
-  
-  async publishEvent(event: Event): Promise<void> {
-    const message = {
-      id: this.generateId(),
-      type: event.type,
-      data: event.data,
-      timestamp: new Date(),
-      version: event.version
-    };
-    
-    await this.messageQueue.publish(event.type, message);
-  }
-  
-  async publishDomainEvent(aggregateId: string, event: DomainEvent): Promise<void> {
-    const eventMessage = {
-      aggregateId,
-      eventType: event.constructor.name,
-      eventData: event,
-      timestamp: new Date()
-    };
-    
-    await this.messageQueue.publish(`domain.${event.constructor.name}`, eventMessage);
-  }
-}
-```
-
-**Подписка на события:**
-```typescript
-class EventSubscriber {
-  private messageQueue: MessageQueue;
-  private handlers: Map<string, EventHandler[]> = new Map();
-  
-  subscribe(eventType: string, handler: EventHandler): void {
-    if (!this.handlers.has(eventType)) {
-      this.handlers.set(eventType, []);
-    }
-    this.handlers.get(eventType)!.push(handler);
-  }
-  
-  async handleMessage(eventType: string, message: any): Promise<void> {
-    const handlers = this.handlers.get(eventType) || [];
-    
-    for (const handler of handlers) {
-      try {
-        await handler(message);
-      } catch (error) {
-        console.error(`Error handling event ${eventType}:`, error);
-      }
-    }
-  }
-}
-```
-
-### 2. Event Sourcing
-
-**Хранение событий:**
-```typescript
-class EventStore {
-  private eventRepository: EventRepository;
-  
-  async appendEvents(streamId: string, events: Event[]): Promise<void> {
-    const expectedVersion = await this.getStreamVersion(streamId);
-    
-    for (const event of events) {
-      event.version = expectedVersion + 1;
-      await this.eventRepository.save(streamId, event);
-      expectedVersion++;
-    }
-  }
-  
-  async getEvents(streamId: string, fromVersion: number = 0): Promise<Event[]> {
-    return await this.eventRepository.getEvents(streamId, fromVersion);
-  }
-  
-  async getStreamVersion(streamId: string): Promise<number> {
-    const events = await this.eventRepository.getEvents(streamId);
-    return events.length > 0 ? events[events.length - 1].version : 0;
-  }
-}
-```
-
-### 3. CQRS (Command Query Responsibility Segregation)
-
-**Разделение команд и запросов:**
-```typescript
-// Command side
-class CommandHandler {
-  async handle(command: Command): Promise<void> {
-    const aggregate = await this.repository.getById(command.aggregateId);
-    aggregate.executeCommand(command);
-    await this.repository.save(aggregate);
-  }
-}
-
-// Query side
-class QueryHandler {
-  async handle(query: Query): Promise<any> {
-    return await this.readModel.get(query.criteria);
-  }
-}
-
-// Event handler for read model updates
-class ReadModelEventHandler {
-  async handle(event: Event): Promise<void> {
-    switch (event.type) {
-      case 'UserCreated':
-        await this.readModel.createUser(event.data);
-        break;
-      case 'UserUpdated':
-        await this.readModel.updateUser(event.data);
-        break;
-    }
-  }
-}
-```
-
-## 🔒 Безопасность
-
-### 1. Authentication & Authorization
-
-**JWT токены:**
-```typescript
-class AuthService {
-  generateToken(payload: any): string {
-    return jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: '1h' });
-  }
-  
-  verifyToken(token: string): any {
-    return jwt.verify(token, process.env.JWT_SECRET);
-  }
-  
-  refreshToken(token: string): string {
-    const payload = this.verifyToken(token);
-    return this.generateToken({ userId: payload.userId });
-  }
-}
-```
-
-**RBAC (Role-Based Access Control):**
-```typescript
-class AuthorizationService {
-  async checkPermission(userId: string, resource: string, action: string): Promise<boolean> {
-    const user = await this.userRepository.getById(userId);
-    const role = await this.roleRepository.getById(user.roleId);
-    
-    return role.permissions.some(permission => 
-      permission.resource === resource && permission.actions.includes(action)
-    );
-  }
-}
-```
-
-### 2. Network Security
-
-**TLS/SSL:**
-```typescript
-const httpsOptions = {
-  key: fs.readFileSync('private-key.pem'),
-  cert: fs.readFileSync('certificate.pem'),
-  ca: fs.readFileSync('ca.pem')
-};
-
-const server = https.createServer(httpsOptions, app);
-```
-
-**Firewall rules:**
-```yaml
-# docker-compose.yml
-services:
-  api-gateway:
-    ports:
-      - "443:443"
-    networks:
-      - external
-      - internal
-
-  internal-service:
-    networks:
-      - internal  # Только внутренняя сеть
-```
-
-### 3. Data Encryption
-
-**Шифрование данных:**
-```typescript
-class EncryptionService {
-  private algorithm = 'aes-256-gcm';
-  private key: Buffer;
-  
-  constructor() {
-    this.key = crypto.scryptSync(process.env.ENCRYPTION_KEY, 'salt', 32);
-  }
-  
-  encrypt(text: string): string {
-    const iv = crypto.randomBytes(16);
-    const cipher = crypto.createCipher(this.algorithm, this.key);
-    cipher.setAAD(Buffer.from('additional data'));
-    
-    let encrypted = cipher.update(text, 'utf8', 'hex');
-    encrypted += cipher.final('hex');
-    
-    const authTag = cipher.getAuthTag();
-    
-    return iv.toString('hex') + ':' + authTag.toString('hex') + ':' + encrypted;
-  }
-  
-  decrypt(encryptedText: string): string {
-    const [ivHex, authTagHex, encrypted] = encryptedText.split(':');
-    
-    const iv = Buffer.from(ivHex, 'hex');
-    const authTag = Buffer.from(authTagHex, 'hex');
-    
-    const decipher = crypto.createDecipher(this.algorithm, this.key);
-    decipher.setAAD(Buffer.from('additional data'));
-    decipher.setAuthTag(authTag);
-    
-    let decrypted = decipher.update(encrypted, 'hex', 'utf8');
-    decrypted += decipher.final('utf8');
-    
-    return decrypted;
-  }
-}
-```
-
-## 🧪 Тестирование
-
-### 1. Unit Testing
-
-**Тестирование сервисов:**
-```typescript
-describe('ChatService', () => {
-  let chatService: ChatService;
-  let mockProvider: jest.Mocked<AIProvider>;
-  
-  beforeEach(() => {
-    mockProvider = {
-      sendMessage: jest.fn(),
-      isAvailable: jest.fn().mockReturnValue(true)
-    };
-    
-    chatService = new ChatService(mockProvider);
-  });
-  
-  test('should send message successfully', async () => {
-    mockProvider.sendMessage.mockResolvedValue('Test response');
-    
-    const result = await chatService.sendMessage('Hello');
-    
-    expect(result).toBe('Test response');
-    expect(mockProvider.sendMessage).toHaveBeenCalledWith('Hello');
-  });
-});
-```
-
-### 2. Integration Testing
-
-**Тестирование взаимодействия сервисов:**
-```typescript
-describe('Service Integration', () => {
-  let apiGateway: APIGateway;
-  let chatService: ChatService;
-  
-  beforeEach(async () => {
-    apiGateway = new APIGateway();
-    chatService = new ChatService();
-    
-    await apiGateway.start();
-    await chatService.start();
-  });
-  
-  test('should route request to chat service', async () => {
-    const response = await request(apiGateway.app)
-      .post('/api/chat/message')
-      .send({ message: 'Hello' })
-      .expect(200);
-    
-    expect(response.body.response).toBeDefined();
-  });
-});
-```
-
-### 3. Contract Testing
-
-**Тестирование контрактов API:**
-```typescript
-describe('API Contract', () => {
-  test('chat service should respond to message request', async () => {
-    const response = await request(chatService.app)
-      .post('/api/chat/message')
-      .send({ message: 'Hello' })
-      .expect(200);
-    
-    expect(response.body).toMatchSchema({
-      type: 'object',
-      properties: {
-        response: { type: 'string' },
-        timestamp: { type: 'string' }
-      },
-      required: ['response', 'timestamp']
-    });
-  });
-});
-```
-
-## 🚀 Производительность
-
-### 1. Caching
-
-**Redis кэширование:**
-```typescript
-class CacheService {
-  private redis: Redis;
-  
-  async get(key: string): Promise<any> {
-    const value = await this.redis.get(key);
-    return value ? JSON.parse(value) : null;
-  }
-  
-  async set(key: string, value: any, ttl: number = 3600): Promise<void> {
-    await this.redis.setex(key, ttl, JSON.stringify(value));
-  }
-  
-  async invalidate(pattern: string): Promise<void> {
-    const keys = await this.redis.keys(pattern);
-    if (keys.length > 0) {
-      await this.redis.del(...keys);
-    }
-  }
-}
-```
-
-### 2. Connection Pooling
-
-**Пул соединений:**
-```typescript
-class ConnectionPool {
-  private pool: Pool;
-  
-  constructor() {
-    this.pool = new Pool({
-      host: process.env.DB_HOST,
-      port: parseInt(process.env.DB_PORT || '5432'),
-      database: process.env.DB_NAME,
-      user: process.env.DB_USER,
-      password: process.env.DB_PASSWORD,
-      max: 20,
-      idleTimeoutMillis: 30000,
-      connectionTimeoutMillis: 2000,
-    });
-  }
-  
-  async query(text: string, params?: any[]): Promise<any> {
-    const client = await this.pool.connect();
-    try {
-      return await client.query(text, params);
-    } finally {
-      client.release();
-    }
-  }
-}
-```
-
-### 3. Async Processing
-
-**Асинхронная обработка:**
-```typescript
-class AsyncProcessor {
-  private queue: Queue;
-  
-  async processMessage(message: any): Promise<void> {
-    await this.queue.add('process-message', message, {
-      delay: 1000,
-      attempts: 3,
-      backoff: {
-        type: 'exponential',
-        delay: 2000,
-      },
-    });
-  }
-  
-  async processJob(job: Job): Promise<void> {
-    try {
-      // Обработка задачи
-      await this.handleJob(job.data);
-    } catch (error) {
-      console.error('Job processing failed:', error);
-      throw error;
+      console.error('Task execution failed:', error);
     }
   }
 }
@@ -853,38 +782,38 @@ class AsyncProcessor {
 
 ## 🎯 Лучшие практики
 
-### 1. Архитектура
-- Разделяйте сервисы по бизнес-функциям
-- Используйте API Gateway для маршрутизации
-- Реализуйте service discovery
-- Создавайте stateless сервисы
+### 1. Test Design
+- Создавайте репрезентативные тестовые данные
+- Используйте различные типы тестовых случаев
+- Реализуйте автоматическую генерацию тестов
+- Валидируйте результаты тестов
 
-### 2. Безопасность
-- Используйте JWT для аутентификации
-- Реализуйте rate limiting
-- Шифруйте данные в транзите и покое
-- Логируйте все подозрительные действия
+### 2. Performance Testing
+- Тестируйте под различными нагрузками
+- Измеряйте время ответа и использование ресурсов
+- Мониторьте производительность в реальном времени
+- Оптимизируйте на основе результатов
 
-### 3. Мониторинг
-- Централизуйте логирование
-- Собирайте метрики производительности
-- Настройте алерты
-- Используйте distributed tracing
+### 3. Reporting
+- Создавайте понятные и информативные отчеты
+- Используйте визуализацию для лучшего понимания
+- Автоматизируйте генерацию отчетов
+- Сохраняйте историю тестирования
 
-### 4. Тестирование
-- Тестируйте каждый сервис отдельно
-- Используйте integration тесты
-- Проводите load testing
-- Автоматизируйте развертывание
+### 4. CI/CD Integration
+- Интегрируйте тестирование в pipeline
+- Автоматизируйте запуск тестов
+- Настройте уведомления о результатах
+- Реализуйте качественные ворота
 
 ## 🔄 Следующие шаги
 
-1. **Создайте базовую архитектуру** с API Gateway и service discovery
-2. **Реализуйте микросервисы** для различных функций
-3. **Добавьте мониторинг** и логирование
-4. **Настройте безопасность** с аутентификацией и авторизацией
-5. **Реализуйте event-driven архитектуру** с message queue
-6. **Добавьте тестирование** на всех уровнях
-7. **Оптимизируйте производительность** с кэшированием и пулингом
+1. **Создайте базовую структуру тестирования** с Jest и TypeScript
+2. **Реализуйте сбор метрик** и анализ производительности
+3. **Добавьте генерацию отчетов** с графиками и диаграммами
+4. **Настройте batch processing** для больших объемов тестов
+5. **Интегрируйте с CI/CD** для автоматического тестирования
+6. **Добавьте мониторинг** и алерты
+7. **Оптимизируйте производительность** тестирования
 
-Помните: микросервисы - это не только технологическое решение, но и организационное. Убедитесь, что ваша команда готова к сложностям распределенных систем.
+Помните: качественное тестирование AI моделей требует не только технических навыков, но и понимания предметной области и бизнес-требований.
