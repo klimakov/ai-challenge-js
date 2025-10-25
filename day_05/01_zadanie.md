@@ -1,292 +1,168 @@
-# Day 05: Web интерфейс
+# Day 05: Задание - Локальные модели (JavaScript)
 
-## 🎯 Цель
-Создать веб-интерфейс для чата с императором Палпатином с использованием современных веб-технологий.
+## 🎯 Цель задания
 
-## 🌐 Веб-технологии
+Интегрировать локальные LLM модели (Qwen-4B, Mistral-7B, TinyLlama-1.1B) в терминальный чат, используя Docker, чтобы император Палпатин мог работать без интернета, используя современные JavaScript/TypeScript технологии.
 
-### Frontend стек:
-- **React 18+** - UI библиотека
-- **TypeScript** - типизация
-- **Vite** - сборщик и dev сервер
-- **Tailwind CSS** - стилизация
-- **WebSocket** - real-time коммуникация
+## 📋 Требования к реализации
 
-### Backend стек:
-- **Express.js** - веб-сервер
-- **Socket.io** - WebSocket библиотека
-- **CORS** - кросс-доменные запросы
-- **Helmet** - безопасность
+### Основная функциональность
+1. **Локальные модели** - интеграция с Qwen-4B, Mistral-7B, TinyLlama-1.1B
+2. **Docker контейнеризация** - изоляция и управление моделями
+3. **Переключение моделей** - выбор между разными локальными моделями
+4. **Гибридная система** - переключение между облачными и локальными API
+5. **Управление ресурсами** - мониторинг использования памяти и CPU
+6. **Async/Await** - использование современных асинхронных паттернов
 
-## 🏗️ Архитектура
+### Технические требования
+- Использовать Docker для запуска моделей
+- WebSocket для связи с локальными моделями
+- Strategy Pattern для переключения между моделями
+- TypeScript interfaces для типизации
+- Простая обработка ошибок с try-catch
 
-### Frontend (React):
-```typescript
-// Компоненты
-interface ChatInterface {
-  messages: Message[];
-  currentProvider: string;
-  isConnected: boolean;
-  
-  sendMessage(message: string): void;
-  switchProvider(provider: string): void;
-  clearChat(): void;
-}
+### Пользовательский интерфейс
+- Команда для переключения: `/model <название>`
+- Команда для статуса: `/status`
+- Индикатор текущей модели
+- Информация об использовании ресурсов
+- История переключений моделей
 
-// WebSocket клиент
-class WebSocketClient {
-  connect(): void;
-  disconnect(): void;
-  sendMessage(message: string): void;
-  onMessage(callback: (message: Message) => void): void;
-}
+## 🔧 Структура проекта
+
+```
+day_05/
+└── terminal-chat/         # Расширенный Node.js проект
+    ├── package.json       # Дополнительные зависимости
+    ├── docker/
+    │   ├── Dockerfile.ollama
+    │   └── docker-compose.yml
+    ├── src/
+    │   ├── models/
+    │   │   ├── LocalModelManager.ts
+    │   │   ├── OllamaProvider.ts
+    │   │   └── ModelSwitcher.ts
+    │   ├── docker/
+    │   │   ├── DockerManager.ts
+    │   │   └── ContainerMonitor.ts
+    │   ├── models/
+    │   │   ├── ModelInfo.ts
+    │   │   ├── ResourceUsage.ts
+    │   │   └── ModelConfig.ts
+    │   ├── ui/
+    │   │   └── ModelUI.ts
+    │   └── main.ts
+    ├── .env
+    └── README.md
 ```
 
-### Backend (Express + Socket.io):
-```typescript
-// WebSocket сервер
-class WebSocketServer {
-  private io: Server;
-  private chatService: ChatService;
-  
-  handleConnection(socket: Socket): void;
-  handleMessage(socket: Socket, message: string): void;
-  handleProviderSwitch(socket: Socket, provider: string): void;
-}
+## 🎮 Примеры использования
+
+### Переключение между моделями
 ```
+🤔 Ученик: /model qwen-4b
+👑 Император: Переключаюсь на Qwen-4B. Локальная мудрость активирована.
 
-## 🎨 Пользовательский интерфейс
+🤔 Ученик: Что такое сила?
+👑 Император: Ситх спросил ученика: "Что такое сила?" Ученик ответил: "Способность влиять на мир." Ситх улыбнулся: "А что если мир влияет на тебя?" Сила - это путь к могуществу, молодой ученик...
 
-### Основные компоненты:
-- **ChatWindow** - окно чата с сообщениями
-- **MessageInput** - поле ввода сообщений
-- **ProviderSelector** - выбор AI провайдера
-- **SettingsPanel** - настройки приложения
-- **StatusBar** - статус подключения
+🤔 Ученик: /model mistral-7b
+👑 Император: Переключаюсь на Mistral-7B. Более мощная локальная мудрость активирована.
 
-### Дизайн:
-- **Темная тема** - в стиле темной стороны силы
-- **Адаптивный дизайн** - для мобильных устройств
-- **Анимации** - плавные переходы и эффекты
-- **Иконки** - Star Wars тематика
+🤔 Ученик: Объясни темную сторону силы
+👑 Император: Ситх спросил ученика: "Что такое темная сторона?" Ученик ответил: "Зло и разрушение." Ситх покачал головой: "А что если это просто другая сторона той же монеты?" Темная сторона силы - это путь ко многим способностям, которые некоторые считают... неестественными.
 
-### Пример интерфейса:
-```jsx
-function ChatInterface() {
-  const [messages, setMessages] = useState<Message[]>([]);
-  const [currentProvider, setCurrentProvider] = useState('perplexity');
-  const [isConnected, setIsConnected] = useState(false);
-
-  return (
-    <div className="chat-container">
-      <Header 
-        provider={currentProvider}
-        onProviderChange={setCurrentProvider}
-        isConnected={isConnected}
-      />
-      <ChatWindow messages={messages} />
-      <MessageInput onSend={handleSendMessage} />
-      <SettingsPanel />
-    </div>
-  );
-}
-```
-
-## 🔌 WebSocket интеграция
-
-### События WebSocket:
-```typescript
-// Клиент -> Сервер
-interface ClientEvents {
-  'message': (message: string) => void;
-  'provider:switch': (provider: string) => void;
-  'settings:update': (settings: Settings) => void;
-  'typing:start': () => void;
-  'typing:stop': () => void;
-}
-
-// Сервер -> Клиент
-interface ServerEvents {
-  'message:response': (message: Message) => void;
-  'message:error': (error: Error) => void;
-  'provider:changed': (provider: string) => void;
-  'connection:status': (status: ConnectionStatus) => void;
-  'typing:indicator': (isTyping: boolean) => void;
-}
-```
-
-### Real-time функции:
-- **Мгновенные сообщения** - без перезагрузки страницы
-- **Индикатор печати** - когда император "думает"
-- **Статус подключения** - онлайн/оффлайн
-- **Синхронизация настроек** - между вкладками
-
-## ⚙️ Конфигурация
-
-### Frontend конфигурация:
-```typescript
-// vite.config.ts
-export default defineConfig({
-  plugins: [react()],
-  server: {
-    proxy: {
-      '/api': 'http://localhost:3001',
-      '/socket.io': 'http://localhost:3001'
+🤔 Ученик: /status
+👑 Император: {
+  "current_model": "mistral-7b",
+  "status": "active",
+  "resources": {
+    "memory_usage": "4.2GB",
+    "cpu_usage": "15%",
+    "gpu_usage": "0%"
+  },
+  "available_models": [
+    {
+      "name": "qwen-4b",
+      "status": "ready",
+      "memory_required": "2.1GB"
+    },
+    {
+      "name": "mistral-7b",
+      "status": "active",
+      "memory_required": "4.2GB"
+    },
+    {
+      "name": "tinyllama-1.1b",
+      "status": "ready",
+      "memory_required": "0.8GB"
     }
-  }
-});
-
-// tailwind.config.js
-module.exports = {
-  content: ['./src/**/*.{js,ts,jsx,tsx}'],
-  theme: {
-    extend: {
-      colors: {
-        'sith-red': '#8B0000',
-        'sith-gold': '#FFD700',
-        'dark-side': '#1a1a1a'
-      }
-    }
-  }
-};
+  ],
+  "timestamp": "2024-01-15T10:30:00Z"
+}
 ```
 
-### Backend конфигурация:
-```typescript
-// server.ts
-const app = express();
-const server = createServer(app);
-const io = new Server(server, {
-  cors: {
-    origin: "http://localhost:5173",
-    methods: ["GET", "POST"]
-  }
-});
+### Гибридная система
+```
+🤔 Ученик: /model perplexity
+👑 Император: Переключаюсь на Perplexity AI. Облачная мудрость активирована.
 
-app.use(cors());
-app.use(helmet());
-app.use(express.json());
+🤔 Ученик: Что такое сила?
+👑 Император: Ситх спросил ученика: "Что такое сила?" Ученик ответил: "Способность влиять на мир." Ситх улыбнулся: "А что если мир влияет на тебя?" Сила - это путь к могуществу, молодой ученик...
+
+🤔 Ученик: /model qwen-4b
+👑 Император: Переключаюсь на Qwen-4B. Локальная мудрость активирована.
+
+🤔 Ученик: Что такое сила?
+👑 Император: Ситх спросил ученика: "Что такое сила?" Ученик ответил: "Способность влиять на мир." Ситх улыбнулся: "А что если мир влияет на тебя?" Сила - это путь к могуществу, молодой ученик...
 ```
 
-## 📋 Критерии успеха
-
-1. ✅ Веб-интерфейс работает в браузере
-2. ✅ Real-time коммуникация через WebSocket
-3. ✅ Адаптивный дизайн для мобильных устройств
-4. ✅ Переключение AI провайдеров в веб-интерфейсе
-5. ✅ Сохранение истории чата
-6. ✅ Настройки пользователя
-7. ✅ Обработка ошибок и переподключение
-
-## 🧪 Тестирование
-
-### Frontend тесты:
-- Unit тесты React компонентов
-- Интеграционные тесты с WebSocket
-- E2E тесты с Playwright
-- Тесты адаптивности
-
-### Backend тесты:
-- Unit тесты WebSocket обработчиков
-- Интеграционные тесты с Express
-- Тесты производительности
-- Тесты безопасности
-
-## 🔒 Безопасность
-
-### Frontend безопасность:
-- Валидация входных данных
-- Санитизация HTML
-- Защита от XSS атак
-- HTTPS в продакшне
-
-### Backend безопасность:
-- CORS настройки
-- Rate limiting
-- Валидация WebSocket сообщений
-- Аутентификация (опционально)
-
-## 📊 Мониторинг
-
-### Frontend метрики:
-- Время загрузки страницы
-- Время ответа WebSocket
-- Количество ошибок
-- Использование памяти
-
-### Backend метрики:
-- Количество подключений
-- Время обработки сообщений
-- Использование CPU/памяти
-- Ошибки WebSocket
-
-## 🎯 Дополнительные возможности
-
-### PWA функциональность:
-- Установка как приложение
-- Офлайн режим
-- Push уведомления
-- Кэширование данных
-
-### Расширенные функции:
-- Голосовой ввод/вывод
-- Файловые вложения
-- Экспорт истории чата
-- Темы оформления
-
-### Мобильная оптимизация:
-- Touch жесты
-- Вибрация при уведомлениях
-- Оптимизация для маленьких экранов
-- Быстрый доступ к функциям
-
-## 🚀 Развертывание
-
-### Docker контейнеры:
-```yaml
-# docker-compose.yml
-version: '3.8'
-services:
-  frontend:
-    build: ./frontend
-    ports:
-      - "3000:3000"
-    environment:
-      - VITE_API_URL=http://localhost:3001
-    depends_on:
-      - backend
-
-  backend:
-    build: ./backend
-    ports:
-      - "3001:3001"
-    environment:
-      - NODE_ENV=production
-    depends_on:
-      - redis
-
-  redis:
-    image: redis:alpine
-    ports:
-      - "6379:6379"
+### Команды терминала
+```
+/model <название>          - Переключение между моделями
+/model list                - Показать доступные модели
+/status                    - Показать статус текущей модели
+/resources                 - Показать использование ресурсов
+/docker start              - Запустить Docker контейнеры
+/docker stop               - Остановить Docker контейнеры
+/docker logs               - Показать логи Docker
+/help                      - Показать все доступные команды
 ```
 
-### Структура проекта:
-```
-web-chat/
-├── frontend/
-│   ├── src/
-│   │   ├── components/
-│   │   ├── hooks/
-│   │   ├── services/
-│   │   └── types/
-│   ├── public/
-│   └── package.json
-├── backend/
-│   ├── src/
-│   │   ├── routes/
-│   │   ├── websocket/
-│   │   └── services/
-│   └── package.json
-└── docker-compose.yml
-```
+## ✅ Критерии успешного выполнения
+
+1. **Функциональность**:
+   - [ ] Локальные модели работают корректно
+   - [ ] Переключение между моделями работает
+   - [ ] Docker контейнеризация настроена
+   - [ ] Гибридная система работает
+   - [ ] Команды терминала работают корректно
+
+2. **Качество кода**:
+   - [ ] Использует Strategy Pattern для моделей
+   - [ ] Docker API для управления контейнерами
+   - [ ] WebSocket для связи с моделями
+   - [ ] TypeScript interfaces для типизации
+   - [ ] Простая обработка ошибок с try-catch
+   - [ ] Unit tests для всех компонентов
+
+3. **Пользовательский опыт**:
+   - [ ] Интуитивные команды переключения
+   - [ ] Понятная информация о статусе
+   - [ ] Полезная информация о ресурсах
+   - [ ] Быстрое переключение между моделями
+
+## 🚀 Дополнительные возможности
+
+- Реализовать автоматическое переключение при недоступности
+- Добавить кэширование ответов локальных моделей
+- Создать систему мониторинга производительности
+- Добавить автоматическое масштабирование ресурсов
+- Использовать TypeScript 5+ возможности
+
+## 📚 Полезные ресурсы
+
+- [Docker API](https://docs.docker.com/engine/api/)
+- [WebSocket in Node.js](https://nodejs.org/api/ws.html)
+- [Strategy Pattern in TypeScript](https://refactoring.guru/design-patterns/strategy/typescript/example)
+- [TypeScript 5+ Features](https://www.typescriptlang.org/docs/handbook/release-notes/typescript-5-0.html)
